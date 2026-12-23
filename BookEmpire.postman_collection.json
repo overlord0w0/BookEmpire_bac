@@ -1,0 +1,305 @@
+{
+  "info": {
+    "_postman_id": "b8f91032-7c90-4a12-9012-bookempire2026",
+    "name": "BookEmpire API Collection",
+    "description": "Повна колекція запитів для фінального проекту BookEmpire (Обмін та продаж книг). Включає реєстрацію з 4-значним кодом, JWT Refresh, фільтрацію книг, Google Books автодоповнення, рейтинг користувачів та внутрішній чат.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "verificationCode",
+      "value": "1234",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth (Реєстрація + 4 цифри на пошту + JWT)",
+      "item": [
+        {
+          "name": "1.1 Register User (Надсилає 4 цифри на пошту)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.devVerificationCode) {",
+                  "  pm.collectionVariables.set('verificationCode', res.devVerificationCode);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тарас Шевченко\",\n  \"email\": \"taras@bookempire.ua\",\n  \"password\": \"password123\",\n  \"city\": \"Київ\",\n  \"phone\": \"+380991234567\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "1.2 Verify Email (Введення 4 цифр з пошти)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.tokens) {",
+                  "  pm.collectionVariables.set('accessToken', res.tokens.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.tokens.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"taras@bookempire.ua\",\n  \"code\": \"{{verificationCode}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/verify-email"
+          }
+        },
+        {
+          "name": "1.3 Resend 4-Digit Code (Повторно надіслати код)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"taras@bookempire.ua\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/resend-code"
+          }
+        },
+        {
+          "name": "1.4 Login (Вхід у систему)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.tokens) {",
+                  "  pm.collectionVariables.set('accessToken', res.tokens.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.tokens.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@bookempire.ua\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "1.5 Refresh Tokens (Для Axios Interceptor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', res.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "1.6 Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Books & Google Books API (Пости, Пошук 5 книг, Фільтри)",
+      "item": [
+        {
+          "name": "2.1 Get All Books (Фільтрація по місту, жанру, ціні, автору, стану)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/books?city=&genre=&condition=&listingType=&minPrice=0&maxPrice=1000&sortBy=newest&page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["books"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "city", "value": "" },
+                { "key": "genre", "value": "" },
+                { "key": "author", "value": "", "disabled": true },
+                { "key": "condition", "value": "" },
+                { "key": "listingType", "value": "" },
+                { "key": "minPrice", "value": "0" },
+                { "key": "maxPrice", "value": "1000" },
+                { "key": "sortBy", "value": "newest" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.2 Live Search 5 Suggestions ('Можливо ви шукаєте це...')",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/suggestions?q=Дюна"
+          }
+        },
+        {
+          "name": "2.3 External Google Books API (Підтягує короткий опис та обкладинку)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/external-search?q=Гаррі Поттер"
+          }
+        },
+        {
+          "name": "2.4 Create Book Post (Додати книгу на продаж або обмін)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Відьмак. Останнє бажання\",\n  \"author\": \"Анджей Сапковський\",\n  \"description\": \"Перша книга культового циклу про відьмака Ґеральта з Рівії.\",\n  \"genre\": \"Фентезі та фантастика\",\n  \"condition\": \"Як нова\",\n  \"listingType\": \"both\",\n  \"price\": 320,\n  \"exchangePreferences\": \"Обміняю на інші частини Відьмака або Володаря Перснів\",\n  \"city\": \"Київ\",\n  \"coverImage\": \"https://covers.openlibrary.org/b/isbn/9780316029186-L.jpg\",\n  \"publishedYear\": \"2021\",\n  \"pageCount\": 380,\n  \"language\": \"Українська\"\n}"
+            },
+            "url": "{{baseUrl}}/books"
+          }
+        },
+        {
+          "name": "2.5 Get Book Constants (Жанри, стани, типи угод)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/constants"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Users & Favorites (Профіль та Улюблені)",
+      "item": [
+        {
+          "name": "3.1 Get Current User (/users/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "3.2 Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Олександр Коваль\",\n  \"city\": \"Київ\",\n  \"bio\": \"Читаю щодня, відкритий до живого обміну книгами в центрі Києва.\"\n}"
+            },
+            "url": "{{baseUrl}}/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reviews & Rating (Рейтинг користувача)",
+      "item": [
+        {
+          "name": "4.1 Add Review to User (Залишити оцінку 1-5 зірок)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUserId\": \"REPLACE_WITH_USER_ID\",\n  \"rating\": 5,\n  \"comment\": \"Чудовий обмін книгами! Все швидко та чесно.\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Internal Chat (Внутрішній чат для обміну книг)",
+      "item": [
+        {
+          "name": "5.1 Get My Chats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/chats"
+          }
+        },
+        {
+          "name": "5.2 Start or Get Chat with Book Owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientId\": \"REPLACE_WITH_OWNER_ID\",\n  \"bookId\": \"REPLACE_WITH_BOOK_ID\"\n}"
+            },
+            "url": "{{baseUrl}}/chats"
+          }
+        }
+      ]
+    }
+  ]
+}
