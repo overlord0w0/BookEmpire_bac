@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { adminController } from "../controllers/admin.controller";
 import { authController } from "../controllers/auth.controller";
 import { bookController } from "../controllers/book.controller";
 import { chatController, reviewController } from "../controllers/chat-review.controller";
@@ -96,9 +97,42 @@ chatRouter.post(
   chatController.sendMessage
 );
 
+const adminRouter = Router();
+adminRouter.use(authMiddleware.checkAccessToken, authMiddleware.checkAdminRole);
+adminRouter.get("/stats", adminController.getStats);
+adminRouter.get("/users", adminController.getUsers);
+adminRouter.patch(
+  "/users/:id",
+  commonMiddleware.isIdValid("id"),
+  adminController.updateUser
+);
+adminRouter.delete(
+  "/users/:id",
+  commonMiddleware.isIdValid("id"),
+  adminController.deleteUser
+);
+adminRouter.get("/books", adminController.getBooks);
+adminRouter.patch(
+  "/books/:id/status",
+  commonMiddleware.isIdValid("id"),
+  adminController.updateBookStatus
+);
+adminRouter.delete(
+  "/books/:id",
+  commonMiddleware.isIdValid("id"),
+  adminController.deleteBook
+);
+adminRouter.get("/reviews", adminController.getReviews);
+adminRouter.delete(
+  "/reviews/:id",
+  commonMiddleware.isIdValid("id"),
+  adminController.deleteReview
+);
+
 export const apiRouter = Router();
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/users", userRouter);
 apiRouter.use("/books", bookRouter);
 apiRouter.use("/reviews", reviewRouter);
 apiRouter.use("/chats", chatRouter);
+apiRouter.use("/admin", adminRouter);

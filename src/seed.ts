@@ -9,6 +9,33 @@ import { Review } from "./models/review.model";
 import { User } from "./models/user.model";
 import { passwordService } from "./services/password.service";
 
+export const ensureAdminAccount = async () => {
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@bookempire.ua").toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "AdminBookEmpire2026!";
+
+  const existingAdmin = await User.findOne({ email: adminEmail });
+  if (!existingAdmin) {
+    const hashedPassword = await passwordService.hashPassword(adminPassword);
+    await User.create({
+      name: "Адміністратор BookEmpire",
+      email: adminEmail,
+      password: hashedPassword,
+      city: "Київ",
+      phone: "+3808764322",
+      bio: "Головний адміністратор платформи обміну та продажу книг BookEmpire.",
+      role: RoleEnum.ADMIN,
+      isVerified: true,
+      rating: 5.0,
+      reviewsCount: 0,
+    });
+    console.log(`🛡️ Акаунт адміністратора створено (${adminEmail})`);
+  } else if (existingAdmin.role !== RoleEnum.ADMIN || !existingAdmin.isVerified) {
+    existingAdmin.role = RoleEnum.ADMIN;
+    existingAdmin.isVerified = true;
+    await existingAdmin.save();
+  }
+};
+
 export const seedInitialDataIfEmpty = async () => {
   const booksCount = await Book.countDocuments();
   if (booksCount > 0) return;

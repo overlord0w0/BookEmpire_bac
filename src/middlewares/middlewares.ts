@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ObjectSchema } from "joi";
 import { isObjectIdOrHexString } from "mongoose";
+import { RoleEnum } from "../constants/enums";
 import { ApiError } from "../errors/api.error";
 import { tokenRepository } from "../repositories/token.repository";
 import { tokenService } from "../services/token.service";
@@ -27,6 +28,18 @@ class AuthMiddleware {
 
       res.locals.jwtPayload = payload;
       res.locals.accessToken = accessToken;
+      next();
+    } catch (e) {
+      next(e);
+    }
+  }
+
+  public checkAdminRole(req: Request, res: Response, next: NextFunction) {
+    try {
+      const role = res.locals.jwtPayload?.role;
+      if (role !== RoleEnum.ADMIN) {
+        throw ApiError.forbidden("Доступ дозволено лише адміністратору");
+      }
       next();
     } catch (e) {
       next(e);

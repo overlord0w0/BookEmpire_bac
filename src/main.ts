@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import { config } from "./configs/config";
 import { ApiError } from "./errors/api.error";
 import { apiRouter } from "./routers/api.router";
-import { seedInitialDataIfEmpty } from "./seed";
+import { ensureAdminAccount, seedInitialDataIfEmpty } from "./seed";
 import { emailService } from "./services/email.service";
 import { initSocketServer } from "./socket/chat.socket";
 
@@ -54,6 +54,7 @@ const start = async () => {
     console.log("✅ Підключено до бази даних MongoDB:", config.MONGO_URI);
 
     await seedInitialDataIfEmpty();
+    await ensureAdminAccount();
     await emailService.verifyConnection();
 
     httpServer.listen(config.PORT, () => {

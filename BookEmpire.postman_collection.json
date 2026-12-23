@@ -300,6 +300,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "6. Admin Panel (Тільки для адміністратора)",
+      "item": [
+        {
+          "name": "6.1 Get Platform Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "6.2 Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "6.3 Update User Role or Verification",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"user\",\n  \"isVerified\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/REPLACE_WITH_USER_ID"
+          }
+        },
+        {
+          "name": "6.4 Get All Books (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/books"
+          }
+        },
+        {
+          "name": "6.5 Get All Reviews (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/reviews"
+          }
+        }
+      ]
     }
   ]
 }
