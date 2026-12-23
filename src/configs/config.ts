@@ -22,6 +22,8 @@ export const config = {
   SMTP_EMAIL: (process.env.SMTP_EMAIL || "").trim(),
   // Google видає App Password із пробілами (напр. "abcd efgh ijkl mnop") — автоматично прибираємо пробіли
   SMTP_PASSWORD: (process.env.SMTP_PASSWORD || "").replace(/\s+/g, ""),
+  // HTTPS-вебхук (напр. Google Apps Script) для миттєвої відправки пошти на Render Free Tier, де SMTP порти 465/587 заблоковані
+  EMAIL_WEBHOOK_URL: (process.env.EMAIL_WEBHOOK_URL || "").trim(),
 
   GOOGLE_BOOKS_API_URL:
     process.env.GOOGLE_BOOKS_API_URL || "https://www.googleapis.com/books/v1/volumes",
